@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore - Магазин Електроніки</title>
+    <link rel="stylesheet" href="schedule.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-laptop"></i>
+                    <h1>TechStore</h1>
+                </div>
+                <nav>
+                    <ul class="nav-links">
+                        <li><a href="#" class="active">Головна</a></li>
+                        <li><a href="#products">Каталог</a></li>
+                        <li><a href="#about">Про нас</a></li>
+                        <li><a href="#contacts">Контакти</a></li>
+                    </ul>
+                </nav>
+                <div class="header-icons">
+                    <div class="user-icon" id="userIcon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="cart-icon" id="cartIcon">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2>Ласкаво просимо до TechStore</h2>
+                <p>Найкраща електроніка за доступними цінами</p>
+                <a href="#products" class="btn btn-primary">Перейти до покупок</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catalog Section -->
+    <section id="products" class="products-section">
+        <div class="container">
+            <h2 class="section-title">Наш каталог</h2>
+
+            <!-- Mobile toggle -->
+            <button class="sidebar-toggle-btn" id="sidebarToggleBtn">
+                <i class="fas fa-sliders-h"></i> Фільтри
+            </button>
+
+            <div class="catalog-layout">
+
+                <!-- ===== Sidebar ===== -->
+                <aside class="catalog-sidebar" id="catalogSidebar">
+                    <div class="sidebar-inner">
+                        <div class="sidebar-head">
+                            <span><i class="fas fa-sliders-h"></i> Фільтри</span>
+                            <button class="reset-filters-btn" id="resetFiltersBtn">Скинути</button>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="sidebar-block">
+                            <div class="sidebar-block-title">Категорія</div>
+                            <div class="sidebar-options">
+                                <label class="sidebar-radio">
+                                    <input type="radio" name="sideCategory" value="all" checked>
+                                    <span>Усі товари</span>
+                                </label>
+                                <label class="sidebar-radio">
+                                    <input type="radio" name="sideCategory" value="laptops">
+                                    <span>Ноутбуки</span>
+                                </label>
+                                <label class="sidebar-radio">
+                                    <input type="radio" name="sideCategory" value="phones">
+                                    <span>Смартфони</span>
+                                </label>
+                                <label class="sidebar-radio">
+                                    <input type="radio" name="sideCategory" value="tablets">
+                                    <span>Планшети</span>
+                                </label>
+                                <label class="sidebar-radio">
+                                    <input type="radio" name="sideCategory" value="accessories">
+                                    <span>Аксесуари</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Price range -->
+                        <div class="sidebar-block">
+                            <div class="sidebar-block-title">Ціна, ₴</div>
+                            <div class="price-inputs-row">
+                                <input type="number" id="priceMinInput" class="price-input" min="0" max="90000" value="0" placeholder="від">
+                                <span class="price-dash">—</span>
+                                <input type="number" id="priceMaxInput" class="price-input" min="0" max="90000" value="90000" placeholder="до">
+                            </div>
+                            <div class="range-slider-container">
+                                <div class="range-track"></div>
+                                <div class="range-track-fill" id="rangeTrackFill"></div>
+                                <input type="range" class="range-input" id="rangeMin" min="0" max="90000" step="500" value="0">
+                                <input type="range" class="range-input" id="rangeMax" min="0" max="90000" step="500" value="90000">
+                            </div>
+                        </div>
+
+                        <!-- Purpose -->
+                        <div class="sidebar-block">
+                            <div class="sidebar-block-title">Призначення</div>
+                            <div class="sidebar-options">
+                                <label class="sidebar-checkbox">
+                                    <input type="checkbox" name="sidePurpose" value="gaming">
+                                    <span>Ігрові</span>
+                                </label>
+                                <label class="sidebar-checkbox">
+                                    <input type="checkbox" name="sidePurpose" value="office">
+                                    <span>Офісні</span>
+                                </label>
+                                <label class="sidebar-checkbox">
+                                    <input type="checkbox" name="sidePurpose" value="professional">
+                                    <span>Професійні</span>
+                                </label>
+                                <label class="sidebar-checkbox">
+                                    <input type="checkbox" name="sidePurpose" value="everyday">
+                                    <span>Повсякденні</span>
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+                </aside>
+
+                <!-- ===== Main content ===== -->
+                <div class="catalog-main">
+                    <div class="catalog-bar">
+                        <span class="results-count" id="resultsCount">Знайдено 0 товарів</span>
+                        <div class="sort-controls">
+                            <label for="sortSelect">Сортувати:</label>
+                            <select id="sortSelect">
+                                <option value="default">За замовчуванням</option>
+                                <option value="price-asc">Ціна: за зростанням</option>
+                                <option value="price-desc">Ціна: за спаданням</option>
+                                <option value="name">За назвою</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="products-grid" id="productsGrid"></div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Кошик покупок</h3>
+                <span class="close-modal" data-modal="cartModal">&times;</span>
+            </div>
+            <div class="modal-body" id="cartItems">
+                <!-- Cart items will be displayed here -->
+            </div>
+            <div class="modal-footer">
+                <div class="cart-total">
+                    <strong>Разом:</strong>
+                    <span id="cartTotal">0 ₴</span>
+                </div>
+                <button class="btn btn-primary" id="checkoutBtn">Оформити замовлення</button>
+                <button class="btn btn-secondary" id="clearCartBtn">Очистити кошик</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login/Register Modal -->
+    <div class="modal" id="authModal">
+        <div class="modal-content auth-modal">
+            <div class="modal-header">
+                <h3 id="authTitle">Вхід</h3>
+                <span class="close-modal" data-modal="authModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <!-- Login Form -->
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required placeholder="example@mail.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Пароль</label>
+                        <input type="password" id="loginPassword" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Увійти</button>
+                    <p class="auth-switch">Немає акаунту? <span id="showRegister">Зареєструватися</span></p>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" class="auth-form" style="display: none;">
+                    <div class="form-group">
+                        <label for="registerName">Ім'я</label>
+                        <input type="text" id="registerName" required placeholder="Ваше ім'я">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" required placeholder="example@mail.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Пароль</label>
+                        <input type="password" id="registerPassword" required placeholder="••••••••" minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPhone">Телефон</label>
+                        <input type="tel" id="registerPhone" required placeholder="+380 (99) 123-45-67">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Зареєструватися</button>
+                    <p class="auth-switch">Вже є акаунт? <span id="showLogin">Увійти</span></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content profile-modal">
+            <div class="modal-header">
+                <h3>Мій профіль</h3>
+                <span class="close-modal" data-modal="profileModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="profile-info">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <h2 id="profileName">Користувач</h2>
+                    <p id="profileEmail">email@example.com</p>
+                    <p id="profilePhone">+380 (99) 123-45-67</p>
+                </div>
+
+                <div class="profile-section">
+                    <h3>Історія замовлень</h3>
+                    <div id="orderHistory" class="order-history">
+                        <!-- Order history will be displayed here -->
+                    </div>
+                </div>
+
+                <button class="btn btn-secondary" id="logoutBtn">Вийти з акаунту</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <h2 class="section-title">Про нас</h2>
+            <div class="about-content">
+                <div class="about-card">
+                    <i class="fas fa-shipping-fast"></i>
+                    <h3>Швидка доставка</h3>
+                    <p>Доставимо ваше замовлення протягом 1-3 днів</p>
+                </div>
+                <div class="about-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Гарантія якості</h3>
+                    <p>Офіційна гарантія на всі товари</p>
+                </div>
+                <div class="about-card">
+                    <i class="fas fa-headset"></i>
+                    <h3>Підтримка 24/7</h3>
+                    <p>Завжди готові допомогти вам</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contacts Section -->
+    <section id="contacts" class="contacts-section">
+        <div class="container">
+            <h2 class="section-title">Контакти</h2>
+            <div class="contacts-content">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span>+380 (99) 123-45-67</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>info@techstore.ua</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>м. Київ, вул. Хрещатик, буд. 1</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 TechStore. Усі права захищені.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-telegram"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="schedule.js"></script>
+</body>
+</html>
