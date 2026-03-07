@@ -129,7 +129,7 @@ const products = [
         category: 'laptops',
         price: 28990,
         description: 'Універсальний ноутбук для навчання',
-        image: 'ReleasePhotos/DELL XPS 15.webp',
+        image: 'ReleasePhotos/HP Victus 16.webp',
         priceRange: 'budget',
         purpose: 'office'
     },
@@ -139,7 +139,7 @@ const products = [
         category: 'laptops',
         price: 32990,
         description: 'Бюджетний ігровий ноутбук',
-        image: 'ReleasePhotos/Asus Rog.webp',
+        image: 'ReleasePhotos/Acer Aspire 5.webp',
         priceRange: 'budget',
         purpose: 'gaming'
     },
@@ -1225,12 +1225,15 @@ async function checkout() {
     const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const itemsCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
+    const deliveryDuration = Math.floor(Math.random() * (DELIVERY_MAX_MS - DELIVERY_MIN_MS + 1)) + DELIVERY_MIN_MS;
     const order = {
         id: Date.now(),
         date: new Date().toLocaleDateString('uk-UA'),
         items: [...cart],
         total: total,
-        itemsCount: itemsCount
+        itemsCount: itemsCount,
+        orderTime: Date.now(),
+        deliveryDuration: deliveryDuration
     };
 
     saveOrder(order);
@@ -1446,6 +1449,7 @@ async function handleLogout() {
     if (confirmed) {
         currentUser = null;
         localStorage.removeItem('techstore_user');
+        localStorage.removeItem('techstore_delivery');
         updateUserIcon();
         closeProfileModal();
         closeModal('profileModal');
@@ -1465,6 +1469,59 @@ function displayProfile() {
 }
 
 // Display Order History
+function getOrderDeliveryState(order) {
+    if (!order.orderTime || !order.deliveryDuration) {
+        return { progress: 1, remaining: 0, done: true };
+    }
+    const elapsed = Date.now() - order.orderTime;
+    if (elapsed >= order.deliveryDuration) {
+        return { progress: 1, remaining: 0, done: true };
+    }
+    return {
+        progress: elapsed / order.deliveryDuration,
+        remaining: order.deliveryDuration - elapsed,
+        done: false
+    };
+}
+
+function buildOrderTrackerHTML(order) {
+    const state = getOrderDeliveryState(order);
+    const pct = Math.min(state.progress * 100, 100);
+    const truckLeft = 4 + pct * 0.76;
+    const etaText = state.done ? 'Доставлено! ✓' : formatEta(state.remaining);
+    const arrivedClass = state.done ? 'truck-arrived' : '';
+    const etaClass = state.done ? 'delivered' : '';
+    return `
+        <div class="order-tracker">
+            <div class="order-road-scene">
+                <div class="order-sky">
+                    <div class="order-cloud order-cloud-1"></div>
+                    <div class="order-cloud order-cloud-2"></div>
+                    <div class="order-sun"></div>
+                </div>
+                <div class="order-ground">
+                    <div class="order-road-strip">
+                        <div class="order-road-dashes"></div>
+                    </div>
+                </div>
+                <div class="order-road-icon order-road-start"><i class="fas fa-store"></i></div>
+                <div class="order-road-icon order-road-end"><i class="fas fa-home"></i></div>
+                <div class="order-truck-wrap" style="left:${truckLeft}%">
+                    <div class="order-truck-exhaust" style="${state.done ? 'animation:none' : ''}"></div>
+                    <i class="fas fa-truck order-truck-icon ${arrivedClass}"></i>
+                </div>
+            </div>
+            <div class="order-progress-bar">
+                <div class="order-progress-fill" style="width:${pct}%"></div>
+            </div>
+            <div class="order-eta-row">
+                <span class="order-eta-label">${state.done ? '' : 'Очікуйте за:'}</span>
+                <span class="order-eta-time ${etaClass}">${etaText}</span>
+            </div>
+        </div>
+    `;
+}
+
 function displayOrderHistory() {
     const orderHistory = document.getElementById('orderHistory');
     const orders = JSON.parse(localStorage.getItem(`techstore_orders_${currentUser.id}`) || '[]');
@@ -1474,16 +1531,27 @@ function displayOrderHistory() {
         return;
     }
 
-    orderHistory.innerHTML = orders.map(order => `
-        <div class="order-item">
+    orderHistory.innerHTML = [...orders].reverse().map(order => `
+        <div class="order-item" data-order-id="${order.id}">
             <div class="order-header">
                 <span>Замовлення #${order.id}</span>
                 <span class="order-date">${order.date}</span>
             </div>
-            <div class="order-items">Товарів: ${order.itemsCount} шт.</div>
-            <div class="order-total">Сума: ${formatPrice(order.total)}</div>
+            <div class="order-products">
+                ${(order.items || []).map(item => `
+                    <div class="order-product-row">
+                        <span class="order-product-name">${item.name}</span>
+                        <span class="order-product-qty">× ${item.quantity}</span>
+                        <span class="order-product-price">${formatPrice(item.price * item.quantity)}</span>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="order-meta order-meta-total">
+                Разом: <strong>${formatPrice(order.total)}</strong>
+            </div>
+            ${buildOrderTrackerHTML(order)}
         </div>
-    `).reverse().join('');
+    `).join('');
 }
 
 // Save Order
@@ -1542,7 +1610,12 @@ function updateDeliveryWidget() {
 
     if (!widget) return;
 
-    if (!state) {
+    // Hide if no delivery state or user has no orders
+    const userOrders = currentUser
+        ? JSON.parse(localStorage.getItem(`techstore_orders_${currentUser.id}`) || '[]')
+        : [];
+
+    if (!state || userOrders.length === 0) {
         widget.style.display = 'none';
         return;
     }
@@ -1573,9 +1646,44 @@ function updateDeliveryWidget() {
     if (etaTime) etaTime.textContent = formatEta(state.remaining);
 }
 
+function updateAllOrderTrackers() {
+    if (!currentUser) return;
+    const orders = JSON.parse(localStorage.getItem(`techstore_orders_${currentUser.id}`) || '[]');
+    orders.forEach(order => {
+        const el = document.querySelector(`[data-order-id="${order.id}"]`);
+        if (!el) return;
+        const state = getOrderDeliveryState(order);
+        const pct = Math.min(state.progress * 100, 100);
+        const truckLeft = 4 + pct * 0.76;
+
+        const truckWrap = el.querySelector('.order-truck-wrap');
+        const fill      = el.querySelector('.order-progress-fill');
+        const etaTime   = el.querySelector('.order-eta-time');
+        const etaLabel  = el.querySelector('.order-eta-label');
+        const exhaust   = el.querySelector('.order-truck-exhaust');
+        const truckIcon = el.querySelector('.order-truck-icon');
+
+        if (truckWrap) truckWrap.style.left = truckLeft + '%';
+        if (fill)      fill.style.width = pct + '%';
+        if (state.done) {
+            if (etaTime)   { etaTime.textContent = 'Доставлено! ✓'; etaTime.classList.add('delivered'); }
+            if (etaLabel)  etaLabel.textContent = '';
+            if (exhaust)   exhaust.style.animation = 'none';
+            if (truckIcon) truckIcon.classList.add('truck-arrived');
+        } else {
+            if (etaTime)  etaTime.textContent = formatEta(state.remaining);
+            if (etaLabel) etaLabel.textContent = 'Очікуйте за:';
+        }
+    });
+}
+
 function initDeliveryTracker() {
     if (deliveryInterval) clearInterval(deliveryInterval);
     updateDeliveryWidget();
-    deliveryInterval = setInterval(updateDeliveryWidget, 1000);
+    updateAllOrderTrackers();
+    deliveryInterval = setInterval(() => {
+        updateDeliveryWidget();
+        updateAllOrderTrackers();
+    }, 1000);
 }
 

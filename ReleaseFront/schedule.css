@@ -1027,29 +1027,259 @@ footer p {
 }
 
 .order-item {
-    background: #1a1a1a;
+    background: #1e1e1e;
     padding: 1rem;
-    border-radius: 5px;
-    border: 2px solid #444;
+    border-radius: 10px;
+    border: 1px solid #383838;
+    margin-bottom: 0.75rem;
 }
 
 .order-header {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
     color: #ffffff;
     font-weight: 600;
 }
 
 .order-date {
     color: #aaaaaa;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
 }
 
-.order-items {
-    color: #cccccc;
-    font-size: 0.9rem;
-    margin: 0.5rem 0;
+.order-meta {
+    color: #888;
+    font-size: 0.82rem;
+    margin-bottom: 0.6rem;
+}
+
+.order-products {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 0.5rem;
+    padding: 0.5rem 0.6rem;
+    background: #161616;
+    border-radius: 7px;
+    border: 1px solid #2a2a2a;
+}
+
+.order-product-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+}
+
+.order-product-name {
+    flex: 1;
+    color: #dddddd;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.order-product-qty {
+    color: #888;
+    flex-shrink: 0;
+}
+
+.order-product-price {
+    color: #aaaaaa;
+    font-weight: 600;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+}
+
+.order-meta-total {
+    text-align: right;
+    color: #aaa;
+    font-size: 0.83rem;
+    margin-top: 0.2rem;
+}
+
+.order-meta-total strong {
+    color: #ffffff;
+}
+
+/* ===== Per-Order Mini Delivery Tracker ===== */
+.order-tracker {
+    background: #13132a;
+    border: 1px solid #2a2a4a;
+    border-radius: 9px;
+    padding: 0.6rem 0.7rem;
+    overflow: hidden;
+}
+
+.order-road-scene {
+    position: relative;
+    height: 62px;
+    border-radius: 7px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+}
+
+.order-sky {
+    position: absolute;
+    inset: 0;
+    height: 60%;
+    background: linear-gradient(180deg, #0f2a5c 0%, #1a4a8a 60%, #2a6aaa 100%);
+}
+
+.order-sun {
+    position: absolute;
+    top: 5px;
+    right: 12px;
+    width: 11px;
+    height: 11px;
+    background: #ffd700;
+    border-radius: 50%;
+    box-shadow: 0 0 7px 3px rgba(255, 215, 0, 0.4);
+    animation: sunPulse 3s ease-in-out infinite;
+}
+
+.order-cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.16);
+    border-radius: 50px;
+    height: 6px;
+}
+.order-cloud::before {
+    content: '';
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+}
+.order-cloud-1 {
+    width: 28px;
+    top: 6px;
+    left: -36px;
+    animation: cloudMove 15s linear infinite;
+}
+.order-cloud-1::before { width: 14px; height: 9px; top: -5px; left: 5px; }
+.order-cloud-2 {
+    width: 20px;
+    top: 13px;
+    left: -28px;
+    animation: cloudMove 21s linear infinite 7s;
+    opacity: 0.55;
+}
+.order-cloud-2::before { width: 10px; height: 7px; top: -4px; left: 4px; }
+
+.order-ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 43%;
+    background: #2a5a1a;
+}
+
+.order-road-strip {
+    position: absolute;
+    bottom: 4px;
+    left: 20px;
+    right: 20px;
+    height: 15px;
+    background: #3a3a3a;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.order-road-dashes {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: repeating-linear-gradient(
+        90deg,
+        #ffffff 0px, #ffffff 10px,
+        transparent 10px, transparent 20px
+    );
+    background-size: 20px 100%;
+    animation: dashesMove 0.5s linear infinite;
+}
+
+.order-road-icon {
+    position: absolute;
+    bottom: 2px;
+    font-size: 0.65rem;
+    color: #999;
+    z-index: 3;
+}
+.order-road-start { left: 3px; }
+.order-road-end   { right: 3px; }
+
+.order-truck-wrap {
+    position: absolute;
+    bottom: 17px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: left 1s linear;
+}
+
+.order-truck-icon {
+    font-size: 1rem;
+    color: #ffffff;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+    animation: truckBounce 0.4s ease-in-out infinite alternate;
+}
+
+.order-truck-icon.truck-arrived {
+    animation: none !important;
+    color: #6fcf6f !important;
+}
+
+.order-truck-exhaust {
+    position: absolute;
+    left: -2px;
+    top: 2px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(200, 200, 200, 0.5);
+    animation: exhaustPuff 0.7s ease-out infinite;
+}
+
+.order-progress-bar {
+    height: 3px;
+    background: #2a2a4a;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 0.4rem;
+}
+
+.order-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3a7bd5, #7eb3ff);
+    border-radius: 10px;
+    transition: width 1s linear;
+}
+
+.order-eta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+}
+
+.order-eta-label { color: #666; }
+
+.order-eta-time {
+    font-weight: 700;
+    color: #7eb3ff;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+}
+
+.order-eta-time.delivered {
+    color: #6fcf6f;
+    font-size: 0.78rem;
 }
 
 .order-total {
